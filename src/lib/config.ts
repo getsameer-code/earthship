@@ -62,3 +62,6 @@ export const inrShort = (n: number) => {
   if (n >= 1e5) return `₹${trim(n / 1e5)} lakh`;
   return inr(n);
 };
+
+/** Public address, used for link previews and share links. */
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://earthship.vercel.app").replace(/\/$/, "");

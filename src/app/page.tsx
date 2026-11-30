@@ -129,9 +129,10 @@ export default async function Home() {
         <section className="mt-20">
           <h2 className="font-display text-3xl font-bold">Potential reserves</h2>
           <p className="mt-2 text-muted">Places we&apos;re looking at. Nothing is bought until enough support is in place.</p>
+          {/* Each title link is stretched over its whole card (after:inset-0), so a click anywhere opens it. */}
           <div className="mt-6 grid gap-6 md:grid-cols-2">
             {reserves.map((r) => (
-              <article key={r.id} className="overflow-hidden rounded-xl border border-line bg-card">
+              <article key={r.id} className="relative flex flex-col overflow-hidden rounded-xl border border-line bg-card hover:border-accent">
                 {r.hasImage && (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
@@ -141,27 +142,23 @@ export default async function Home() {
                     className="aspect-[4/3] w-full object-cover"
                   />
                 )}
-                <div className="p-5">
-                  <h3 className="text-lg font-semibold">{r.name}</h3>
+                <div className="flex flex-1 flex-col p-5">
+                  <h3 className="text-lg font-semibold">
+                    <Link href={`/projects/${r.id}`} scroll={false} className="after:absolute after:inset-0">
+                      {r.name}
+                    </Link>
+                  </h3>
                   <p className="mt-1 text-sm text-muted">
                     {[r.location, r.size].filter(Boolean).join(" · ")}
                   </p>
-                  {r.condition && <p className="mt-3 whitespace-pre-line text-sm">{r.condition}</p>}
-                  <dl className="mt-4 space-y-1 text-sm">
-                    {r.fundsNeededInr != null && (
-                      <div className="flex justify-between gap-4">
-                        <dt className="text-muted">Funds needed</dt>
-                        <dd className="font-semibold">{inrShort(r.fundsNeededInr)}</dd>
-                      </div>
-                    )}
-                    {r.showPoc && r.poc && (
-                      <div className="flex justify-between gap-4">
-                        <dt className="text-muted">Contact</dt>
-                        <dd className="text-right">{r.poc}</dd>
-                      </div>
-                    )}
-                  </dl>
-                  <Link href="/pledge" className="btn-ghost mt-4">Pledge your support</Link>
+                  {r.condition && <p className="mt-3 line-clamp-3 whitespace-pre-line text-sm">{r.condition}</p>}
+                  {r.fundsNeededInr != null && (
+                    <div className="mt-4 flex justify-between gap-4 text-sm">
+                      <span className="text-muted">Funds needed</span>
+                      <span className="font-semibold">{inrShort(r.fundsNeededInr)}</span>
+                    </div>
+                  )}
+                  <span aria-hidden="true" className="mt-auto pt-4 text-sm font-semibold text-accent">View details →</span>
                 </div>
               </article>
             ))}

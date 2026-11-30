@@ -75,4 +75,7 @@ body {
 }
 .label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.25rem; }
 
+/* no background scrolling while a popup is open */
+html:has(dialog[open]) { overflow: hidden; }
+
 .logo-tile { background: #fafafa; border-radius: 0.75rem; }

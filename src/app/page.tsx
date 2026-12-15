@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { asc, count, desc, sum, eq } from "drizzle-orm";
+import { asc, countDistinct, desc, sum, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { pledges, projects } from "@/db/schema";
 import { inr, inrShort } from "@/lib/config";
@@ -11,7 +11,7 @@ export const revalidate = 300;
 async function stats() {
   try {
     const [r] = await db()
-      .select({ n: count(), total: sum(pledges.amountInr) })
+      .select({ n: countDistinct(pledges.contactId), total: sum(pledges.amountInr) })
       .from(pledges)
       .where(eq(pledges.withdrawn, false));
     return { n: r.n, total: Number(r.total ?? 0) };
@@ -97,10 +97,19 @@ export default async function Home() {
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-4">
             <Link href="/pledge" className="btn">Add your pledge</Link>
-            {s && s.n >= 10 && (
-              <span className="text-sm text-muted">{s.n} pledges so far · {inr(s.total)} indicated</span>
-            )}
           </div>
+          {s && s.n > 0 && (
+            <dl className="mt-8 flex gap-10">
+              <div>
+                <dt className="text-sm text-muted">{s.n === 1 ? "Person has pledged" : "People have pledged"}</dt>
+                <dd className="font-display text-3xl font-bold">{s.n}</dd>
+              </div>
+              <div>
+                <dt className="text-sm text-muted">Total pledged</dt>
+                <dd className="font-display text-3xl font-bold text-accent">{inr(s.total)}</dd>
+              </div>
+            </dl>
+          )}
         </div>
         {/* top and right-aligned; on phones it comes first, small */}
         <Image

@@ -63,6 +63,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
                 <span>{pledgeTierName(p)} · {inr(p.amountInr)}</span>
                 <span className="text-muted">{p.createdAt.toLocaleDateString("en-IN")}</span>
               </div>
+              {p.projectName && <p className="mt-1 text-xs text-muted">Was looking at: {p.projectName} (context only)</p>}
               {p.message && <p className="mt-1 text-muted">“{p.message}”</p>}
               <div className="mt-1 flex gap-4">
                 <form action={toggleWithdrawn.bind(null, id, p.id, !p.withdrawn)}>

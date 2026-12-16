@@ -12,6 +12,7 @@ type PledgeInfo = {
   amountInr: number;
   interests: string[];
   message?: string;
+  projectName?: string;
 };
 
 const oneLine = (s: string) => s.replace(/[\r\n]+/g, " ").trim();
@@ -38,6 +39,7 @@ export async function notifyNewPledge(p: PledgeInfo) {
       p.phone && `Phone: ${p.phone}`,
       p.city && `City: ${p.city}`,
       p.interests.length ? `Interested in: ${p.interests.map((i) => label(INTERESTS, i)).join(", ")}` : false,
+      p.projectName && `Was looking at project: ${oneLine(p.projectName)} (context only, not binding)`,
       p.message && `\nMessage:\n${p.message}`,
       "",
       `Open in CRM: ${site}/admin/contacts/${p.contactId}`,

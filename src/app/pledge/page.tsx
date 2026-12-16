@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import { BrandMark } from "@/components/Brand";
 import { getTiers } from "@/lib/tiers";
+import { findPublishedProject } from "@/lib/projects-public";
 import PledgeForm from "./PledgeForm";
 
 export const metadata: Metadata = { title: "Pledge — EarthShip" };
 
-export default async function Page({ searchParams }: { searchParams: Promise<{ tier?: string }> }) {
-  const { tier } = await searchParams;
+export default async function Page({ searchParams }: { searchParams: Promise<{ tier?: string; project?: string }> }) {
+  const { tier, project: projectId } = await searchParams;
+  const project = await findPublishedProject(projectId);
   const tiers = await getTiers();
   const start = tiers.find((t) => t.id === tier)?.id ?? tiers[0]?.id ?? "";
   return (
@@ -18,7 +20,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ t
         support exists; nobody is charged now. We&apos;ll be in touch personally.
       </p>
       {tiers.length ? (
-        <PledgeForm tiers={tiers} defaultTier={start} />
+        <PledgeForm tiers={tiers} defaultTier={start} project={project} />
       ) : (
         <p className="rounded-lg border border-line p-4 text-sm text-muted">Pledging isn&apos;t open just yet. Please check back soon.</p>
       )}

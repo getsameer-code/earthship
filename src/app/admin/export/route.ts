@@ -18,9 +18,9 @@ export async function GET() {
     .leftJoin(pledges, eq(pledges.contactId, contacts.id))
     .orderBy(desc(contacts.createdAt));
 
-  const head = ["name","email","phone","city","status","segment","owner","tags","interests","next_follow_up","source","created_at","pledge_tier","pledge_amount_inr","pledge_withdrawn"];
+  const head = ["name","email","phone","city","status","segment","owner","tags","interests","next_follow_up","source","created_at","pledge_tier","pledge_amount_inr","pledge_withdrawn","pledge_project_context"];
   const lines = rows.map(({ c, p }) =>
-    [c.name,c.email,c.phone,c.city,c.status,c.segment,c.owner,c.tags.join("; "),c.interests.join("; "),c.nextFollowUp,c.source,c.createdAt.toISOString(),p && pledgeTierName(p),p?.amountInr,p?.withdrawn].map(esc).join(","),
+    [c.name,c.email,c.phone,c.city,c.status,c.segment,c.owner,c.tags.join("; "),c.interests.join("; "),c.nextFollowUp,c.source,c.createdAt.toISOString(),p && pledgeTierName(p),p?.amountInr,p?.withdrawn,p?.projectName].map(esc).join(","),
   );
   return new Response([head.join(","), ...lines].join("\n"), {
     headers: {

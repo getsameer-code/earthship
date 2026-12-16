@@ -5,7 +5,9 @@ import { INTERESTS, inr } from "@/lib/config";
 import type { Tier } from "@/db/schema";
 import { submitPledge, type PledgeState } from "./actions";
 
-export default function PledgeForm({ tiers, defaultTier }: { tiers: Tier[]; defaultTier: string }) {
+export default function PledgeForm({
+  tiers, defaultTier, project,
+}: { tiers: Tier[]; defaultTier: string; project?: { id: string; name: string } | null }) {
   const [state, action, pending] = useActionState<PledgeState, FormData>(submitPledge, {});
   const v = state.values ?? {};
   const [tier, setTier] = useState(v.tier ?? defaultTier);
@@ -13,6 +15,18 @@ export default function PledgeForm({ tiers, defaultTier }: { tiers: Tier[]; defa
 
   return (
     <form action={action} className="space-y-6">
+      {project && (
+        <label className="flex items-start gap-2 rounded-lg border border-line bg-card p-3 text-sm">
+          <input type="checkbox" name="project_id" value={project.id} defaultChecked className="mt-1" />
+          <span>
+            Let the team know I was looking at <strong>{project.name}</strong>.
+            <span className="block text-muted">
+              Just for context. Your pledge supports EarthShip as a whole and isn&apos;t tied to any one project.
+            </span>
+          </span>
+        </label>
+      )}
+
       <fieldset className="space-y-2">
         <legend className="label">I&apos;d like to pledge as</legend>
         {tiers.map((t) => (

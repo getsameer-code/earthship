@@ -34,6 +34,9 @@ export const pledges = pgTable(
     tierName: text("tier_name"), // snapshot of the tier's name, so deleted tiers still read well
     amountInr: integer("amount_inr").notNull(),
     message: text("message"),
+    // Context only: the project the pledger was looking at. Never binds the pledge to it.
+    projectId: uuid("project_id").references(() => projects.id, { onDelete: "set null" }),
+    projectName: text("project_name"), // snapshot, so it still reads well if the project is renamed or deleted
     withdrawn: boolean("withdrawn").notNull().default(false),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },

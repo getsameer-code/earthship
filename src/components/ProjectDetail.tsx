@@ -31,7 +31,7 @@ export default function ProjectDetail({ project: p, titleId }: { project: Projec
             </div>
           )}
         </dl>
-        <Link href="/pledge" className="btn mt-5">Pledge your support</Link>
+        <Link href={`/pledge?project=${p.id}`} className="btn mt-5">Pledge your support</Link>
         <div className="mt-5 border-t border-line pt-4">
           <ShareButtons url={url} message={message} />
         </div>

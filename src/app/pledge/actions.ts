@@ -10,6 +10,7 @@ import { getTiers } from "@/lib/tiers";
 import { sql } from "drizzle-orm";
 import { pledgeEditToken } from "@/lib/auth";
 import { notifyNewPledge } from "@/lib/notify";
+import { findPublishedProject } from "@/lib/projects-public";
 
 const schema = z.object({
   name: z.string().trim().min(1, "Please enter your name").max(120),
@@ -52,6 +53,8 @@ export async function submitPledge(_prev: PledgeState, fd: FormData): Promise<Pl
   const d = parsed.data;
   const interests = d.interests.filter((i) => INTERESTS.some((x) => x.id === i));
 
+  const project = await findPublishedProject(String(fd.get("project_id") ?? ""));
+
   let pledge: { id: string };
   try {
     const [c] = await db()
@@ -72,7 +75,7 @@ export async function submitPledge(_prev: PledgeState, fd: FormData): Promise<Pl
 
     [pledge] = await db()
       .insert(pledges)
-      .values({ contactId: c.id, tier: d.tier, tierName: tier.name, amountInr: d.amount, message: d.message })
+      .values({ contactId: c.id, tier: d.tier, tierName: tier.name, amountInr: d.amount, message: d.message, projectId: project?.id, projectName: project?.name })
       .returning({ id: pledges.id });
 
     after(() =>
@@ -86,6 +89,7 @@ export async function submitPledge(_prev: PledgeState, fd: FormData): Promise<Pl
         amountInr: d.amount,
         interests,
         message: d.message,
+        projectName: project?.name,
       }),
     );
   } catch (e) {

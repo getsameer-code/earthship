@@ -1,6 +1,6 @@
 "use server";
 
-import { count, eq } from "drizzle-orm";
+import { and, count, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/db";
@@ -8,6 +8,7 @@ import { admins, contacts, interactions, pledges } from "@/db/schema";
 import { INTERACTION_TYPES, SEGMENTS, STATUSES } from "@/lib/config";
 import { getTiers } from "@/lib/tiers";
 import { requireAdmin } from "@/lib/auth";
+import { readPledgeChange } from "@/lib/pledge-edit";
 
 const oneOf = <T extends readonly { id: string }[]>(list: T, v: FormDataEntryValue | null, fallback: string) =>
   list.some((x) => x.id === v) ? String(v) : fallback;
@@ -87,6 +88,21 @@ export async function addPledge(id: string, fd: FormData) {
   await db().insert(pledges).values({ contactId: id, tier: tier.id, tierName: tier.name, amountInr: amount, message: text(fd.get("message")) });
   revalidatePath(`/admin/contacts/${id}`);
   revalidatePath("/admin");
+}
+
+export async function updatePledge(contactId: string, pledgeId: string, fd: FormData) {
+  await requireAdmin();
+  const [cur] = await db().select().from(pledges).where(and(eq(pledges.id, pledgeId), eq(pledges.contactId, contactId)));
+  if (!cur) throw new Error("Pledge not found");
+  const change = readPledgeChange(fd, await getTiers({ all: true }), { admin: true, current: cur });
+  if ("error" in change) throw new Error(change.error);
+  await db()
+    .update(pledges)
+    .set({ tier: change.tier.id, tierName: change.tier.name, amountInr: change.amountInr, message: change.message })
+    .where(eq(pledges.id, pledgeId));
+  revalidatePath(`/admin/contacts/${contactId}`);
+  revalidatePath("/admin");
+  revalidatePath("/");
 }
 
 export async function toggleWithdrawn(contactId: string, pledgeId: string, withdrawn: boolean) {

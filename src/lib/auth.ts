@@ -25,6 +25,16 @@ function safeEqual(a: string, b: string) {
   return ba.length === bb.length && timingSafeEqual(ba, bb);
 }
 
+/** Private edit link for a pledge: stateless, signed with SESSION_SECRET, so no extra DB column. */
+export const pledgeEditToken = (pledgeId: string) => `${pledgeId}.${sign("pledge:" + pledgeId)}`;
+
+/** Returns the pledge id if the token is genuine, else null. */
+export function pledgeIdFromToken(token: string): string | null {
+  const [id, sig] = token.split(".");
+  if (!id || !sig || !/^[0-9a-f-]{36}$/i.test(id)) return null;
+  return safeEqual(sig, sign("pledge:" + id)) ? id : null;
+}
+
 /** Fallback only: works until Google SSO is configured, then switches itself off. */
 export function checkPassword(input: string) {
   if (googleConfigured()) return false;

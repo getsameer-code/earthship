@@ -2,11 +2,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { desc, eq } from "drizzle-orm";
 import { db } from "@/db";
-import { requireAdmin } from "@/lib/auth";
+import { pledgeEditToken, requireAdmin } from "@/lib/auth";
 import { contacts, interactions, pledges } from "@/db/schema";
-import { INTERACTION_TYPES, INTERESTS, SEGMENTS, STATUSES, inr, label } from "@/lib/config";
+import { INTERACTION_TYPES, INTERESTS, SEGMENTS, SITE_URL, STATUSES, inr, label } from "@/lib/config";
 import { getTiers, pledgeTierName } from "@/lib/tiers";
-import { addInteraction, addPledge, deleteContact, toggleWithdrawn, updateContact } from "../../actions";
+import { addInteraction, addPledge, deleteContact, toggleWithdrawn, updateContact, updatePledge } from "../../actions";
 
 const UUID = /^[0-9a-f-]{36}$/i;
 
@@ -64,9 +64,26 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
                 <span className="text-muted">{p.createdAt.toLocaleDateString("en-IN")}</span>
               </div>
               {p.message && <p className="mt-1 text-muted">“{p.message}”</p>}
-              <form action={toggleWithdrawn.bind(null, id, p.id, !p.withdrawn)} className="mt-1">
-                <button className="text-xs text-muted underline">{p.withdrawn ? "Reinstate" : "Mark withdrawn"}</button>
-              </form>
+              <div className="mt-1 flex gap-4">
+                <form action={toggleWithdrawn.bind(null, id, p.id, !p.withdrawn)}>
+                  <button className="text-xs text-muted underline">{p.withdrawn ? "Reinstate" : "Mark withdrawn"}</button>
+                </form>
+                <a href={`${SITE_URL}/pledge/edit/${pledgeEditToken(p.id)}`} className="text-xs text-muted underline" title="Private link the pledger can use to change this pledge. Send it to them if they ask.">
+                  Pledger&apos;s edit link
+                </a>
+              </div>
+              <details className="mt-2">
+                <summary className="cursor-pointer text-xs text-muted underline">Edit</summary>
+                <form action={updatePledge.bind(null, id, p.id)} className="mt-2 space-y-2">
+                  <select name="tier" defaultValue={p.tier} className="input">
+                    {allTiers.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
+                    {!allTiers.some((t) => t.id === p.tier) && <option value={p.tier}>{pledgeTierName(p)} (removed)</option>}
+                  </select>
+                  <input name="amount" type="number" min={1} defaultValue={p.amountInr} required className="input" />
+                  <input name="message" defaultValue={p.message ?? ""} placeholder="Note (optional)" className="input" />
+                  <button className="btn-ghost">Save changes</button>
+                </form>
+              </details>
             </li>
           ))}
           {ps.length === 0 && <li className="text-muted">No pledges yet.</li>}

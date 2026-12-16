@@ -8,6 +8,7 @@ import { contacts, pledges } from "@/db/schema";
 import { INTERESTS } from "@/lib/config";
 import { getTiers } from "@/lib/tiers";
 import { sql } from "drizzle-orm";
+import { pledgeEditToken } from "@/lib/auth";
 import { notifyNewPledge } from "@/lib/notify";
 
 const schema = z.object({
@@ -51,6 +52,7 @@ export async function submitPledge(_prev: PledgeState, fd: FormData): Promise<Pl
   const d = parsed.data;
   const interests = d.interests.filter((i) => INTERESTS.some((x) => x.id === i));
 
+  let pledge: { id: string };
   try {
     const [c] = await db()
       .insert(contacts)
@@ -68,13 +70,10 @@ export async function submitPledge(_prev: PledgeState, fd: FormData): Promise<Pl
       })
       .returning({ id: contacts.id });
 
-    await db().insert(pledges).values({
-      contactId: c.id,
-      tier: d.tier,
-      tierName: tier.name,
-      amountInr: d.amount,
-      message: d.message,
-    });
+    [pledge] = await db()
+      .insert(pledges)
+      .values({ contactId: c.id, tier: d.tier, tierName: tier.name, amountInr: d.amount, message: d.message })
+      .returning({ id: pledges.id });
 
     after(() =>
       notifyNewPledge({
@@ -94,5 +93,5 @@ export async function submitPledge(_prev: PledgeState, fd: FormData): Promise<Pl
     return { error: "Something went wrong on our side. Please try again in a moment.", values };
   }
 
-  redirect("/thanks");
+  redirect(`/thanks?edit=${encodeURIComponent(pledgeEditToken(pledge.id))}`);
 }

@@ -28,6 +28,8 @@ export async function getQuestions(): Promise<Question[]> {
   return d.questions;
 }
 
+const NULL_WHEN_BLANK = new Set(["answers.diet", "answers.flights.domesticOneWayKm", "answers.water.kLPerMonth"]);
+
 /** Rebuilds the request from the question list, so nothing but known, well-formed answers is sent on. */
 export function toAnswers(questions: Question[], values: Values) {
   const answers: Record<string, unknown> = {};
@@ -54,7 +56,7 @@ export function toAnswers(questions: Question[], values: Values) {
       const raw = typeof values[f.path] === "string" ? values[f.path].trim() : "";
       if (!raw) {
         // null means "don't know", which lets the API use its disclosed default where one exists
-        if (q.ifSkipped || f.path === "answers.diet" || f.path === "answers.flights.domesticOneWayKm") set(f.path, null);
+        if (q.ifSkipped || NULL_WHEN_BLANK.has(f.path)) set(f.path, null);
         continue;
       }
       if (f.type === "select") {

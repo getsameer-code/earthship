@@ -28,7 +28,7 @@ function Rows({ title, items }: { title: string; items: { key: string; name: str
   );
 }
 
-export default function Result({ result: r, values }: { result: Footprint; values: Values }) {
+export default function Result({ result: r, values, fromBill }: { result: Footprint; values: Values; fromBill?: number }) {
   const top = useRef<HTMLElement>(null);
   useEffect(() => top.current?.scrollIntoView({ behavior: "smooth" }), []);
 
@@ -102,6 +102,7 @@ export default function Result({ result: r, values }: { result: Footprint; value
       <div className="space-y-2 text-sm text-muted">
         <h3 className="font-semibold text-foreground">What to keep in mind</h3>
         <p>This is an estimate to show what matters most. It is not for ranking people, and not a certificate or an offset.</p>
+        {fromBill && <p>Electricity was estimated at {fromBill} units a month from your bill, using Central Electricity Authority average rates.</p>}
         {r.averageUsed.length > 0 && (
           <p>Indian averages were used, wholly or partly, for: {r.averageUsed.map((k) => PART_NAMES[k] ?? k).join(", ")}.</p>
         )}
@@ -113,6 +114,7 @@ export default function Result({ result: r, values }: { result: Footprint; value
         <details>
           <summary className="cursor-pointer">Credits and sources ({r.credits.length})</summary>
           <p className="mt-2">Estimates from the India-first personal footprint API, an independent, non-commercial project.</p>
+          <p className="mt-1">PIN code lookup uses the India Post directory. Bill estimates use CEA, Electricity Tariff &amp; Duty, March 2026.</p>
           <ul className="mt-2 list-disc space-y-1 break-words pl-5 text-xs">
             {r.credits.map((c) => (
               <li key={c.name}>

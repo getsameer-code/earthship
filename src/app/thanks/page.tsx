@@ -18,6 +18,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
           . Bookmark that link; it&apos;s private to you.
         </p>
       )}
+      <p className="mt-4 text-sm text-muted">
+        Curious? <Link href="/calculator" className="underline">See how much living land supports you</Link>.
+      </p>
       <Link href="/" className="btn-ghost mt-8">Back to home</Link>
     </main>
   );

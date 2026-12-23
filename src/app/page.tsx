@@ -97,6 +97,7 @@ export default async function Home() {
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-4">
             <Link href="/pledge" className="btn">Add your pledge</Link>
+            <Link href="/calculator" className="btn-ghost">How much land supports you?</Link>
           </div>
           {s && s.n > 0 && (
             <dl className="mt-8 flex gap-10">
